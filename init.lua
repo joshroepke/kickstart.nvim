@@ -1003,6 +1003,32 @@ require('lazy').setup({
     ft = 'helm',
   },
 
+  -- Inline image rendering via the Kitty graphics protocol (Ghostty)
+  {
+    'folke/snacks.nvim',
+    priority = 1000,
+    lazy = false,
+    opts = {
+      image = {
+        enabled = true,
+        doc = {
+          enabled = true,
+          inline = true,
+          float = true,
+        },
+      },
+    },
+    keys = {
+      {
+        '<leader>ip',
+        function()
+          Snacks.image.hover()
+        end,
+        desc = 'Preview [I]mage under cursor',
+      },
+    },
+  },
+
   -- NOTE: The import below can automatically add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
   --    This is the easiest way to modularize your config.
   --
