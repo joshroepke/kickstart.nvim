@@ -110,6 +110,9 @@ vim.opt.mouse = 'a'
 -- Don't show the mode, since it's already in the status line
 vim.opt.showmode = false
 
+-- Enable true color (24-bit) for hex highlight colors and modern colorschemes
+vim.opt.termguicolors = true
+
 -- Sync clipboard between OS and Neovim.
 --  Schedule the setting after `UiEnter` because it can increase startup-time.
 --  Remove this option if you want your OS clipboard to remain independent.
@@ -262,23 +265,7 @@ require('lazy').setup({
   -- Use `opts = {}` to force a plugin to be loaded.
   --
 
-  -- Here is a more advanced example where we pass configuration
-  -- options to `gitsigns.nvim`. This is equivalent to the following Lua:
-  --    require('gitsigns').setup({ ... })
-  --
-  -- See `:help gitsigns` to understand what the configuration keys do
-  { -- Adds git related signs to the gutter, as well as utilities for managing changes
-    'lewis6991/gitsigns.nvim',
-    opts = {
-      signs = {
-        add = { text = '+' },
-        change = { text = '~' },
-        delete = { text = '_' },
-        topdelete = { text = '‾' },
-        changedelete = { text = '~' },
-      },
-    },
-  },
+  -- NOTE: gitsigns is configured in lua/custom/plugins/gitsigns.lua
 
   -- NOTE: Plugins can also be configured to run Lua code when they are loaded.
   --
@@ -711,13 +698,6 @@ require('lazy').setup({
         },
       }
 
-      -- Override terraformls configuration to ensure it attaches to Terraform files
-      -- This is redundant with the servers configuration above, but we set it explicitly here
-      -- to ensure it works correctly without restarting Neovim
-      lspconfig.terraformls.setup {
-        filetypes = { 'terraform', 'terraform-vars', 'tf' },
-      }
-
       vim.deprecate = deprecate -- Re-enable deprecation warnings
     end,
   },
@@ -1080,11 +1060,6 @@ vim.api.nvim_create_autocmd('FileType', {
       hi fugitiveHeading guifg=#94e2d5 ctermfg=Cyan gui=bold cterm=bold
       hi fugitiveHeader guifg=#94e2d5 ctermfg=Cyan gui=bold cterm=bold
     ]]
-
-    -- Enable termguicolors if available
-    if vim.fn.has 'termguicolors' == 1 then
-      vim.opt_local.termguicolors = true
-    end
   end,
 })
 
