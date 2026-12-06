@@ -57,8 +57,18 @@ Neovim's configurations are located under the following paths, depending on your
 
 ### Screenshots
 
+#### Telescope 
+
 ![telescope](./images/telescope.png)
+
+
+#### Treesitter
+
 ![treesitter](./images/treesitter.png)
+
+
+#### Relative Numbers
+
 ![relative numbers](./images/relative-numbers.png)
 
 
