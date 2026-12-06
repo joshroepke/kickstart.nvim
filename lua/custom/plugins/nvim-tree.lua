@@ -59,17 +59,17 @@ return {
       end
       -- Apply the default mappings, then override the keys we want
       api.map.on_attach.default(bufnr)
-      vim.keymap.set('n', 'h', api.node.navigate.parent_close, map_opts('Close folder'))
-      vim.keymap.set('n', 'l', api.node.open.edit, map_opts('Open file/folder'))
-      vim.keymap.set('n', 'a', api.fs.create, map_opts('Create file/folder'))
-      vim.keymap.set('n', 'd', api.fs.remove, map_opts('Delete file/folder'))
-      vim.keymap.set('n', 'r', api.fs.rename, map_opts('Rename file/folder'))
-      vim.keymap.set('n', 'y', api.fs.copy.filename, map_opts('Copy name to clipboard'))
-      vim.keymap.set('n', 'Y', api.fs.copy.absolute_path, map_opts('Copy full path to clipboard'))
-      vim.keymap.set('n', 'x', api.fs.cut, map_opts('Cut file/folder'))
-      vim.keymap.set('n', 'p', api.fs.paste, map_opts('Paste file/folder'))
-      vim.keymap.set('n', 's', api.node.open.horizontal, map_opts('Open file in horizontal split'))
-      vim.keymap.set('n', 'v', api.node.open.vertical, map_opts('Open file in vertical split'))
+      vim.keymap.set('n', 'h', api.node.navigate.parent_close, map_opts 'Close folder')
+      vim.keymap.set('n', 'l', api.node.open.edit, map_opts 'Open file/folder')
+      vim.keymap.set('n', 'a', api.fs.create, map_opts 'Create file/folder')
+      vim.keymap.set('n', 'd', api.fs.remove, map_opts 'Delete file/folder')
+      vim.keymap.set('n', 'r', api.fs.rename, map_opts 'Rename file/folder')
+      vim.keymap.set('n', 'y', api.fs.copy.filename, map_opts 'Copy name to clipboard')
+      vim.keymap.set('n', 'Y', api.fs.copy.absolute_path, map_opts 'Copy full path to clipboard')
+      vim.keymap.set('n', 'x', api.fs.cut, map_opts 'Cut file/folder')
+      vim.keymap.set('n', 'p', api.fs.paste, map_opts 'Paste file/folder')
+      vim.keymap.set('n', 's', api.node.open.horizontal, map_opts 'Open file in horizontal split')
+      vim.keymap.set('n', 'v', api.node.open.vertical, map_opts 'Open file in vertical split')
     end,
   },
 }

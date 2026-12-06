@@ -4,7 +4,7 @@ Tracking doc for the refactor of this kickstart.nvim-based config.
 Check items off as they are completed. No changes are made by this document itself.
 
 - **Base:** kickstart.nvim (heavily customized)
-- **Scope:** `init.lua` (~1100 lines), `lua/kickstart/plugins/*`, `lua/custom/plugins/*`
+- **Scope:** `init.lua` (~900 lines), `lua/config/*`, `lua/custom/plugins/*`, `lua/kickstart/plugins/*`
 - **Created:** 2026-12-06
 
 ---
@@ -46,47 +46,56 @@ If upstream changes are wanted later, port deliberately:
 - [x] **Two file-manager configs, three definitions.** `init.lua` loaded `nvim-tree` inline (`lazy = false`), while `lua/kickstart/plugins/nvim-tree.lua` and `lua/kickstart/plugins/neo-tree.lua` also existed but were never loaded (the neo-tree require was commented out). Pick one manager, keep a single source of truth, delete the rest.
   - **DONE:** consolidated into `lua/custom/plugins/nvim-tree.lua`, loaded via `{ import = 'custom.plugins' }`. Deleted `lua/kickstart/plugins/neo-tree.lua` and `lua/kickstart/plugins/nvim-tree.lua`. Keymaps moved to the `<leader>n` namespace (`<leader>n` toggle, `<leader>nr` refresh, `<leader>nf` find).
 - [x] **`lazy-lock.json` is ignored and untracked** (`.gitignore:7`), so plugin versions aren't reproducible — despite the README recommending tracking it (`README.md:86-88`). Unignore and commit it.
-  - **DONE (unignore):** removed from `.gitignore`; now shows as untracked. **Commit still pending** (`git add lazy-lock.json`).
+  - **DONE:** removed from `.gitignore`; `lazy-lock.json` is now tracked and not ignored.
 - [x] **Bug: `vim.fn.has 'termguicolors'`** — the old check always returned `0` (not a `has()` feature), so `termguicolors` was never set.
   - **DONE:** enabled globally via `vim.opt.termguicolors = true` at `init.lua:114`; removed the broken per-fugitive block.
-- [ ] **Global `vim.deprecate` monkeypatch** at `init.lua:685-701` suppresses lspconfig warnings by swapping a core function globally, then restoring it. Fragile. The inline comment ("migrate to `vim.lsp.config` later") is the real fix: move to native LSP and drop the `lspconfig` dependency.
+- [ ] **Global `vim.deprecate` monkeypatch** at `init.lua:539-555` suppresses lspconfig warnings by swapping a core function globally, then restoring it. Fragile. The inline comment ("migrate to `vim.lsp.config` later") is the real fix: move to native LSP and drop the `lspconfig` dependency.
 
 ## Medium priority (structure / maintainability)
 
-- [ ] **Monolithic `init.lua`.** Split into `lua/` modules (options, keymaps, autocmds, plugins). Scaffolding is already active: `{ import = 'custom.plugins' }` is enabled at `init.lua:1020` (nvim-tree + gitsigns live there), so new plugins can drop into `lua/custom/plugins/*.lua`. Options/keymaps/autocmds still live inline.
-- [ ] **4 unused example plugin files.** Only `vim-be-good` is loaded; `debug`, `lint`, `autopairs`, `indent_line` remain dead (`neo-tree`, `nvim-tree`, `gitsigns` already removed/moved). Decide per file: wire it up or delete it.
+- [x] **Monolithic `init.lua`.** Split into `lua/` modules (options, keymaps, autocmds, plugins).
+  - **DONE:** options/keymaps/autocmds moved to `lua/config/{options,keymaps,autocmds}.lua` (required at the top of `init.lua`); plugins live under `lua/custom/plugins/*.lua` via `{ import = 'custom.plugins' }` (`init.lua:873`). `init.lua` dropped from ~1077 to ~900 lines (remaining bulk is the plugin spec list + tutorial header).
+- [x] **4 unused example plugin files.** `debug`, `lint`, `autopairs`, `indent_line` were dead.
+  - **DECISION:** kept as reference examples (per user); not wired up. `vim-be-good` moved to `lua/custom/plugins/vim-be-good.lua`; `neo-tree`/`nvim-tree`/`gitsigns` already removed/moved.
 - [x] **gitsigns configured twice.** Inline in `init.lua` and again in `lua/kickstart/plugins/gitsigns.lua` (with keymaps).
   - **DONE:** moved to `lua/custom/plugins/gitsigns.lua` with the signs config plus the recommended keymaps (`]c`/`[c`, `<leader>h*`, `<leader>t*`); removed the inline spec and deleted `kickstart/plugins/gitsigns.lua`. Verified keymaps apply in a real git buffer.
-- [x] **Keymap namespace collisions / risk.** `<leader>f` = format buffer (`init.lua:711`) but unused `nvim-tree.lua` wants `<leader>f` = FindFile; `<leader>r` is a which-key "Rename" group (`init.lua:335`) but unused nvim-tree maps it to refresh. Clean up the leader namespace (`<leader>f` / `<leader>r` / `<leader>g`).
+- [x] **Keymap namespace collisions / risk.** `<leader>f` = format buffer (`init.lua:565`) but unused `nvim-tree.lua` wanted `<leader>f` = FindFile; `<leader>r` is a which-key "Rename" group (`init.lua:189`) but unused nvim-tree mapped it to refresh. Clean up the leader namespace (`<leader>f` / `<leader>r` / `<leader>g`).
   - **DONE (nvim-tree):** tree keymaps now live under `<leader>n` (`nr` refresh, `nf` find), avoiding the `<leader>f` / `<leader>r` clashes.
-- [ ] **Odd plugin spec** `{ require 'kickstart.plugins.vim-be-good' }` at `init.lua:284-286` — double-wrapped table. Should just be the bare `require(...)`.
+- [x] **Odd plugin spec** `{ require 'kickstart.plugins.vim-be-good' }` — double-wrapped table.
+  - **DONE:** replaced by `lua/custom/plugins/vim-be-good.lua` with `cmd = 'VimBeGood'` (lazy-loaded); deleted `kickstart/plugins/vim-be-good.lua`.
 
 ## Low priority (performance / polish)
 
-- [ ] **Startup cost.** `vim-be-good` (a game) is `lazy = false` and `snacks.nvim` is `priority = 1000, lazy = false` just for image rendering. Lazy-load the game and the `image` module. (nvim-tree is already lazy via `cmd`/`keys`.)
-- [x] **Terraform config is redundant.** Filetype autocmd at `init.lua:215-223` plus an explicit `terraformls.setup { filetypes = {...} }` overlapped the `servers` table.
+- [x] **Startup cost.** `vim-be-good` (a game) was `lazy = false` and `snacks.nvim` was `priority = 1000, lazy = false` just for image rendering.
+  - **DONE:** `vim-be-good` is now lazy via `cmd = 'VimBeGood'`; `snacks` is lazy via the `<leader>ip` key trigger (verified not loaded at startup). (nvim-tree already lazy via `cmd`/`keys`.)
+- [x] **Terraform config is redundant.** Filetype autocmd (now in `lua/config/autocmds.lua`) plus an explicit `terraformls.setup { filetypes = {...} }` overlapped the `servers` table.
   - **DONE:** removed the redundant `terraformls.setup` override (`.tf`/`.tfvars` are mapped to filetype `terraform` by the autocmd, so `terraformls` attaches via its default filetypes).
-- [ ] **CI never runs on your fork.** `.github/workflows/stylua.yml` has `if: github.repository == 'nvim-lua/kickstart.nvim'`, so the format check is skipped in your repo. Fix the guard (or drop it) if CI should matter; optionally add `luacheck`.
-- [ ] **Stale scaffold/docs.** `lua/custom/plugins/init.lua` is empty and README still describes upstream kickstart. Minor.
+- [x] **CI never runs on your fork.** `.github/workflows/stylua.yml` had `if: github.repository == 'nvim-lua/kickstart.nvim'`, so the check was skipped in your repo.
+  - **DONE:** workflow now runs on `push`/`pull_request` (guard removed, `checkout@v4`); verified the repo passes `stylua --check .`.
+- [x] **Stale scaffold/docs.** README described only upstream kickstart.
+  - **DONE:** added a personal-fork note + link to `REFACTOR.md` at the top of the README; `init.lua` slimmed. (`lua/custom/plugins/init.lua` stays empty as the import entry point.)
 
 ---
 
 ## Suggested order of operations
 
 1. **[DONE]** File manager decided (nvim-tree) and consolidated; losing configs removed.
-2. **[DONE]** Quick correctness bugs: fixed `termguicolors` (enabled globally) and unignored `lazy-lock.json` (commit pending).
+2. **[DONE]** Quick correctness bugs: fixed `termguicolors` (enabled globally) and unignored/tracked `lazy-lock.json`.
 3. **[DONE]** Consolidated duplicated plugin configs (gitsigns moved to a module with keymaps; redundant Terraform setup removed).
 4. Migrate LSP from `lspconfig` + `vim.deprecate` hack to native `vim.lsp.config` / `vim.lsp.enable`.
-5. Continue modularizing `init.lua`: move options, keymaps, autocmds into `lua/` modules (`{ import = 'custom.plugins' }` is already enabled for plugins).
-6. Performance pass: lazy-load the game and snacks `image` module.
-7. Fix CI guard / add lint; tidy README.
+5. **[DONE]** Modularized `init.lua`: options/keymaps/autocmds moved into `lua/config/*`.
+6. **[DONE]** Performance pass: lazy-loaded `vim-be-good` and the snacks `image` module.
+7. **[DONE]** Fixed the CI guard/trigger and tidied the README; kept the 4 example plugin files as reference.
 
 ## Progress log
 
 - 2026-12-06 — Consolidated the file manager on nvim-tree (`lua/custom/plugins/nvim-tree.lua`); removed `neo-tree` and the duplicate `kickstart/plugins/nvim-tree.lua`. Adapted to the new nvim-tree `on_attach` mapping API, disabled netrw, added directory auto-open, and moved tree keymaps to `<leader>n`.
 - 2026-12-06 — Decided **not** to sync the fork with upstream; port upstream changes selectively if needed.
-- 2026-12-06 — Quick correctness fixes: enabled `termguicolors` globally (`init.lua:114`) and removed the broken per-fugitive check; unignored `lazy-lock.json` (commit pending).
+- 2026-12-06 — Quick correctness fixes: enabled `termguicolors` globally (`init.lua:114`) and removed the broken per-fugitive check; unignored and tracked `lazy-lock.json`.
 - 2026-12-06 — Consolidated duplicates: moved gitsigns to `lua/custom/plugins/gitsigns.lua` with the recommended keymaps and deleted `kickstart/plugins/gitsigns.lua`; removed the redundant `terraformls.setup` override.
+- 2026-12-06 — Modularized config: moved options/keymaps/autocmds to `lua/config/{options,keymaps,autocmds}.lua`; `init.lua` ~1077 → ~900 lines.
+- 2026-12-06 — Performance: `vim-be-good` lazy via `:VimBeGood`; `snacks.nvim` lazy via `<leader>ip` (verified not loaded at startup).
+- 2026-12-06 — CI/docs: stylua workflow now runs on push/PR (guard removed, `checkout@v4`); added a personal-fork note to the README. Repo passes `stylua --check`. Kept the 4 example plugin files as reference.
 
 ## Verification after each step
 
