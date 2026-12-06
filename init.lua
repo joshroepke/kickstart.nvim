@@ -102,7 +102,7 @@ vim.g.have_nerd_font = false
 vim.opt.number = true
 -- You can also add relative line numbers, to help with jumping.
 --  Experiment for yourself to see if you like it!
--- vim.opt.relativenumber = true
+vim.opt.relativenumber = true
 
 -- Enable mouse mode, can be useful for resizing splits for example!
 vim.opt.mouse = 'a'
@@ -705,7 +705,7 @@ require('lazy').setup({
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
       -- Suppress lspconfig deprecation warnings (we'll migrate to vim.lsp.config later)
-      local lspconfig = require('lspconfig')
+      local lspconfig = require 'lspconfig'
       local deprecate = vim.deprecate
       vim.deprecate = function() end -- Disable deprecation warnings for lspconfig usage
 
@@ -960,10 +960,26 @@ require('lazy').setup({
     build = ':TSUpdate',
     config = function()
       require('nvim-treesitter').install {
-        'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown',
-        'markdown_inline', 'query', 'vim', 'vimdoc',
-        'go', 'gomod', 'rust', 'python', 'typescript',
-        'json', 'yaml', 'terraform', 'hcl',
+        'bash',
+        'c',
+        'diff',
+        'html',
+        'lua',
+        'luadoc',
+        'markdown',
+        'markdown_inline',
+        'query',
+        'vim',
+        'vimdoc',
+        'go',
+        'gomod',
+        'rust',
+        'python',
+        'typescript',
+        'json',
+        'yaml',
+        'terraform',
+        'hcl',
       }
 
       -- main no longer enables highlighting by itself
