@@ -1,5 +1,9 @@
 # kickstart.nvim
 
+> **Note:** This is a personal fork of kickstart.nvim, heavily customized.
+> See [REFACTOR.md](./REFACTOR.md) for the current refactor plan and decisions.
+> The upstream README is preserved below for reference.
+
 ## Introduction
 
 A starting point for Neovim that is:
