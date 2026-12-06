@@ -49,7 +49,8 @@ If upstream changes are wanted later, port deliberately:
   - **DONE:** removed from `.gitignore`; `lazy-lock.json` is now tracked and not ignored.
 - [x] **Bug: `vim.fn.has 'termguicolors'`** — the old check always returned `0` (not a `has()` feature), so `termguicolors` was never set.
   - **DONE:** enabled globally via `vim.opt.termguicolors = true` at `init.lua:114`; removed the broken per-fugitive block.
-- [ ] **Global `vim.deprecate` monkeypatch** at `init.lua:539-555` suppresses lspconfig warnings by swapping a core function globally, then restoring it. Fragile. The inline comment ("migrate to `vim.lsp.config` later") is the real fix: move to native LSP and drop the `lspconfig` dependency.
+- [x] **Global `vim.deprecate` monkeypatch** suppressed lspconfig warnings by swapping a core function globally, then restoring it. Fragile.
+  - **DONE:** migrated to native `vim.lsp.config` / `vim.lsp.enable`. Per-server overrides are registered with `vim.lsp.config(server, cfg)` (deep-merged over nvim-lspconfig's `lsp/<server>.lua`), capabilities broadcast via `vim.lsp.config('*', ...)`, and mason-lspconfig v2 auto-enables the installed servers (`automatic_enable = vim.tbl_keys(servers)`). Removed the `lspconfig.setup` handler and the `vim.deprecate` monkeypatch; also fixed the deprecated `client.supports_method` → `client:supports_method`. Verified lua_ls + gopls attach with no deprecation warnings.
 
 ## Medium priority (structure / maintainability)
 
@@ -82,7 +83,7 @@ If upstream changes are wanted later, port deliberately:
 1. **[DONE]** File manager decided (nvim-tree) and consolidated; losing configs removed.
 2. **[DONE]** Quick correctness bugs: fixed `termguicolors` (enabled globally) and unignored/tracked `lazy-lock.json`.
 3. **[DONE]** Consolidated duplicated plugin configs (gitsigns moved to a module with keymaps; redundant Terraform setup removed).
-4. Migrate LSP from `lspconfig` + `vim.deprecate` hack to native `vim.lsp.config` / `vim.lsp.enable`.
+4. **[DONE]** Migrated LSP to native `vim.lsp.config` / `vim.lsp.enable` (mason-lspconfig v2 `automatic_enable`); dropped the `vim.deprecate` hack.
 5. **[DONE]** Modularized `init.lua`: options/keymaps/autocmds moved into `lua/config/*`.
 6. **[DONE]** Performance pass: lazy-loaded `vim-be-good` and the snacks `image` module.
 7. **[DONE]** Fixed the CI guard/trigger and tidied the README; kept the 4 example plugin files as reference.
@@ -96,6 +97,7 @@ If upstream changes are wanted later, port deliberately:
 - 2026-12-06 — Modularized config: moved options/keymaps/autocmds to `lua/config/{options,keymaps,autocmds}.lua`; `init.lua` ~1077 → ~900 lines.
 - 2026-12-06 — Performance: `vim-be-good` lazy via `:VimBeGood`; `snacks.nvim` lazy via `<leader>ip` (verified not loaded at startup).
 - 2026-12-06 — CI/docs: stylua workflow now runs on push/PR (guard removed, `checkout@v4`); added a personal-fork note to the README. Repo passes `stylua --check`. Kept the 4 example plugin files as reference.
+- 2026-12-06 — Migrated LSP to native `vim.lsp.config`/`vim.lsp.enable`: per-server configs deep-merge over nvim-lspconfig defaults, `'*'` carries cmp capabilities, mason-lspconfig v2 auto-enables only the listed servers. Removed the `lspconfig.setup` handler + `vim.deprecate` monkeypatch and fixed `client.supports_method` → `client:supports_method`. Verified lua_ls and gopls attach. Dropped gopls's unknown `gotmpl` filetype to clear the `:checkhealth lsp` warning.
 
 ## Verification after each step
 
