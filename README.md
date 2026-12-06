@@ -55,6 +55,14 @@ Neovim's configurations are located under the following paths, depending on your
 | :- | :--- |
 | Linux, MacOS | `$XDG_CONFIG_HOME/nvim`, `~/.config/nvim` |
 
+### Screenshots
+
+[search](./images/search.png)
+[treesitter](./images/brewfile.png)
+[relative numbers](./images/relative-numbers.png)
+
+
+
 #### Recommended Step
 
 [Fork](https://docs.github.com/en/get-started/quickstart/fork-a-repo) this repo
