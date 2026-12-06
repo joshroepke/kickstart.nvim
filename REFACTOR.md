@@ -98,6 +98,7 @@ If upstream changes are wanted later, port deliberately:
 - 2026-12-06 — Performance: `vim-be-good` lazy via `:VimBeGood`; `snacks.nvim` lazy via `<leader>ip` (verified not loaded at startup).
 - 2026-12-06 — CI/docs: stylua workflow now runs on push/PR (guard removed, `checkout@v4`); added a personal-fork note to the README. Repo passes `stylua --check`. Kept the 4 example plugin files as reference.
 - 2026-12-06 — Migrated LSP to native `vim.lsp.config`/`vim.lsp.enable`: per-server configs deep-merge over nvim-lspconfig defaults, `'*'` carries cmp capabilities, mason-lspconfig v2 auto-enables only the listed servers. Removed the `lspconfig.setup` handler + `vim.deprecate` monkeypatch and fixed `client.supports_method` → `client:supports_method`. Verified lua_ls and gopls attach. Dropped gopls's unknown `gotmpl` filetype to clear the `:checkhealth lsp` warning.
+- 2026-12-06 — Fixed Telescope preview error on Neovim 0.12: `telescope.nvim` `0.1.x` called the removed `nvim-treesitter.parsers.ft_to_lang`. Switched the spec to `branch = 'master'` (uses core `vim.treesitter.language.get_lang`/`vim.treesitter.start`) and updated `lazy-lock.json`. Smoke-tested the previewer highlighter.
 
 ## Verification after each step
 
