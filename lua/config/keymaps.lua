@@ -40,3 +40,8 @@ vim.keymap.set('n', '<leader>gp', ':Git push<CR>', { desc = 'Git [P]ush' })
 vim.keymap.set('n', '<leader>gb', ':Git blame<CR>', { desc = 'Git [B]lame' })
 vim.keymap.set('n', '<leader>gl', ':Git log<CR>', { desc = 'Git [L]og' })
 vim.keymap.set('n', '<leader>gd', ':Gdiff<CR>', { desc = 'Git [D]iff' })
+
+-- vim api
+
+-- NvimTreeToggle
+vim.api.nvim_set_keymap('n', '<leader>n', ':NvimTreeToggle<CR>', { noremap = true, silent = true })
